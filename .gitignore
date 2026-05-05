@@ -1,0 +1,44 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+scripts/.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Training data (too large for git — re-download via dataset/download_kaggle.py)
+training/data/
+training/raw_data/
+training/device_data/
+
+# Model checkpoints (weights — regenerate via train.py)
+training/checkpoints/*.pth
+training/checkpoints/finetuned/
+
+# Exported model artifacts (regenerate via export pipeline)
+training/exports/*.onnx
+training/exports/*.onnx.data
+training/exports/*.tflite
+training/exports/*.npy
+training/exports/_tmp_onnx2tf/
+training/exports/_tmp_savedmodel/
+
+# PlatformIO build artifacts
+firmware/.pio/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo

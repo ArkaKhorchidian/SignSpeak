@@ -1,0 +1,44 @@
+training:
+  epochs: 50
+  batch_size: 64
+  optimizer: adam
+  learning_rate: 0.001
+  lr_scheduler: cosine_annealing
+  weight_decay: 1.0e-4
+  early_stopping_patience: 10
+
+model:
+  architecture: signspeak_cnn  # or mobilenet_tiny
+  input_size: 96
+  num_classes: 29
+  dropout: 0.2
+
+paths:
+  data_dir: ./data
+  checkpoint_dir: ./checkpoints
+  export_dir: ./exports
+
+augmentation:
+  rotation_degrees: 15
+  brightness_jitter: 0.2
+  contrast_jitter: 0.2
+  gaussian_noise_sigma_min: 0.01
+  gaussian_noise_sigma_max: 0.03
+  crop_scale_min: 0.80
+  crop_scale_max: 1.00
+  perspective_distortion: 0.10
+  horizontal_flip: false  # NEVER flip — ASL is chiral
+
+compression:
+  ptq_calibration_samples: 1000
+  qat_epochs: 10
+  qat_lr: 1.0e-4
+  pruning_sparsity_levels: [0.3, 0.5, 0.7]
+  pruning_finetune_epochs: 10
+  pruning_finetune_lr: 1.0e-4
+
+constraints:
+  max_model_size_kb: 100
+  max_inference_latency_ms: 80
+  min_fp32_accuracy: 0.92
+  min_int8_accuracy: 0.88
