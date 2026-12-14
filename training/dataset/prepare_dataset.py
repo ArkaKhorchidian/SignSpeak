@@ -44,6 +44,23 @@ def resize_grayscale(src: Path, dst: Path, size: int):
     img.save(dst, format="PNG")
 
 
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
+
+
+def list_images(cls_dir: Path):
+    """Image files in *cls_dir*, each listed once, in a stable sorted order.
+
+    Directory listing order is filesystem-dependent, so the seeded shuffle
+    in stratified_split() only gives a reproducible split if its input is
+    sorted.  Matching suffixes case-insensitively in one pass also avoids
+    listing a file twice where '*.jpg' and '*.JPG' both match it (e.g.
+    case-insensitive globbing on Windows), which put the same image into
+    more than one split.
+    """
+    return sorted(p for p in Path(cls_dir).iterdir()
+                  if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
+
+
 def stratified_split(file_list, ratios, seed=SEED):
     rng = random.Random(seed)
     shuffled = list(file_list)
@@ -71,7 +88,7 @@ def prepare(input_dir: Path, output_dir: Path, size: int):
     stats = {}
     for cls_dir in tqdm(class_dirs, desc="Classes"):
         label = cls_dir.name
-        images = list(cls_dir.glob("*.jpg")) + list(cls_dir.glob("*.JPG")) + list(cls_dir.glob("*.png"))
+        images = list_images(cls_dir)
         if not images:
             print(f"  WARNING: no images in {cls_dir}")
             continue
