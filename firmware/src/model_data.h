@@ -5,7 +5,7 @@
 // Size:       67.42 KB (69036 bytes)
 // Input:      INT8, shape [1, 1, 96, 96]
 // Output:     INT8, shape [1, 29]
-// Classes:    A-Z (0-25), SPACE (26), DELETE (27), NOTHING (28)
+// Classes:    A-Z (0-25), DELETE (26), NOTHING (27), SPACE (28)
 
 #ifndef SIGNSPEAK_MODEL_DATA_H
 #define SIGNSPEAK_MODEL_DATA_H
