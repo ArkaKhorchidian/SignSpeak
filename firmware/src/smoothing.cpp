@@ -25,13 +25,18 @@ int smoother_feed(int prediction) {
         if (cls >= 0 && cls < NUM_CLASSES) counts[cls]++;
     }
 
-    // Find the mode
-    int best_cls   = prediction;  // tie-break: most recent
+    // Find the mode.  Walk the history from newest to oldest and only
+    // replace the current best on a strictly larger count, so that among
+    // tied classes the most recently seen one wins (scanning class indices
+    // 0..NUM_CLASSES-1 would instead favour the lowest index, e.g. 'A').
+    int best_cls   = prediction;
     int best_count = 0;
-    for (int c = 0; c < NUM_CLASSES; c++) {
-        if (counts[c] > best_count) {
-            best_count = counts[c];
-            best_cls   = c;
+    int newest     = (s_head - 1 + SMOOTH_WINDOW) % SMOOTH_WINDOW;
+    for (int k = 0; k < s_count; k++) {
+        int cls = s_history[(newest - k + SMOOTH_WINDOW) % SMOOTH_WINDOW];
+        if (cls >= 0 && cls < NUM_CLASSES && counts[cls] > best_count) {
+            best_count = counts[cls];
+            best_cls   = cls;
         }
     }
     return best_cls;
