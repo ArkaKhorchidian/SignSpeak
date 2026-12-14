@@ -69,19 +69,23 @@
 // =============================================================================
 // Class Labels (index → character)
 // =============================================================================
-// 0-25: A-Z, 26: SPACE, 27: DELETE (backspace), 28: NOTHING (idle)
+// 0-25: A-Z, 26: DELETE (backspace), 27: NOTHING (idle), 28: SPACE
+//
+// This MUST match the model's output order.  Training uses torchvision
+// ImageFolder, which numbers classes by sorted directory name:
+// "A".."Z", "del", "nothing", "space".
 static const char CLASS_LABELS[NUM_CLASSES] = {
     'A','B','C','D','E','F','G','H','I','J',
     'K','L','M','N','O','P','Q','R','S','T',
     'U','V','W','X','Y','Z',
-    ' ',    // 26 = SPACE
-    '\b',   // 27 = DELETE
-    '_'     // 28 = NOTHING (displayed as underscore when idle)
+    '\b',   // 26 = DELETE  ("del")
+    '_',    // 27 = NOTHING ("nothing", displayed as underscore when idle)
+    ' '     // 28 = SPACE   ("space")
 };
 
-#define CLASS_SPACE    26
-#define CLASS_DELETE   27
-#define CLASS_NOTHING  28
+#define CLASS_DELETE   26
+#define CLASS_NOTHING  27
+#define CLASS_SPACE    28
 
 // =============================================================================
 // Word Buffer

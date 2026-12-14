@@ -19,7 +19,8 @@ import numpy as np
 import serial
 import serial.tools.list_ports
 
-CLASS_LABELS = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ") + ["SPACE", "DEL", "NOTHING"]
+# Model output order (ImageFolder sorts class dirs): A-Z, del, nothing, space
+CLASS_LABELS = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ") + ["DEL", "NOTHING", "SPACE"]
 FRAME_SIZE   = 96 * 96
 
 # Layout

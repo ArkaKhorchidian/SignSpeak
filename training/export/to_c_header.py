@@ -41,7 +41,7 @@ def tflite_to_c_header(tflite_path: str, output_path: str, array_name: str,
 // Size:       {size_kb:.2f} KB ({size} bytes)
 // Input:      INT8, shape [1, 1, 96, 96]
 // Output:     INT8, shape [1, 29]
-// Classes:    A-Z (0-25), SPACE (26), DELETE (27), NOTHING (28)
+// Classes:    A-Z (0-25), DELETE (26), NOTHING (27), SPACE (28)
 
 #ifndef {guard}
 #define {guard}
