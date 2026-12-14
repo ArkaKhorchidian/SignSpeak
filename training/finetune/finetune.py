@@ -20,7 +20,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader, Subset, random_split
 from torchvision.datasets import ImageFolder
 from tqdm import tqdm
 
@@ -41,6 +41,24 @@ def freeze_backbone(model, freeze=True):
     total = sum(p.numel() for p in model.parameters())
     print(f"Trainable params: {trainable:,} / {total:,} ({100*trainable/total:.1f}%)")
     return model
+
+
+def split_device_data(root, input_size: int, val_split: float, seed: int = 42):
+    """Split device-captured images into augmented train / plain val subsets.
+
+    Two ImageFolder views of the same directory are used so that each
+    subset keeps its own transform.  (Assigning a transform to
+    ``val_ds.dataset`` after ``random_split`` changes the *shared* dataset,
+    which silently turned off augmentation for the training subset too.)
+    The split itself is the same as random_split(..., manual_seed(seed)).
+    """
+    train_view = ImageFolder(root=root, transform=get_train_transforms(input_size))
+    val_view = ImageFolder(root=root, transform=get_val_transforms(input_size))
+    n_val = int(len(train_view) * val_split)
+    n_train = len(train_view) - n_val
+    train_idx, val_idx = random_split(range(len(train_view)), [n_train, n_val],
+                                      generator=torch.Generator().manual_seed(seed))
+    return Subset(train_view, list(train_idx)), Subset(val_view, list(val_idx)), train_view
 
 
 def train_epoch(model, loader, criterion, optimizer, device):
@@ -106,16 +124,11 @@ def main():
     model.load_state_dict(ckpt["model"])
     model = freeze_backbone(model, freeze=not args.unfreeze_all).to(device)
 
-    # Device-captured dataset
-    device_dataset = ImageFolder(
-        root=args.device_data_dir,
-        transform=get_train_transforms(input_size),
-    )
-    n_val = int(len(device_dataset) * args.val_split)
-    n_train = len(device_dataset) - n_val
-    train_ds, val_ds = random_split(device_dataset, [n_train, n_val],
-                                    generator=torch.Generator().manual_seed(42))
-    val_ds.dataset.transform = get_val_transforms(input_size)
+    # Device-captured dataset (augmented train split, plain val split)
+    train_ds, val_ds, device_dataset = split_device_data(
+        args.device_data_dir, input_size, args.val_split, seed=42)
+    n_val = len(val_ds)
+    n_train = len(train_ds)
 
     # Optionally mix in Kaggle data to prevent catastrophic forgetting
     if args.kaggle_data_dir:
